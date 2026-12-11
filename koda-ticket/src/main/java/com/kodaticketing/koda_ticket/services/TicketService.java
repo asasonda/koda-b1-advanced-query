@@ -83,7 +83,8 @@ public class TicketService {
         return repo.findById(id)
             .map(ticket -> {
                 ticket.updateDetail(normalizeName(evenName), price, availableStock);
-                return  repo.save(ticket);
+                // return  repo.save(ticket);
+                return ticket;
             });
 
         // Ticket replacement = new Ticket(id, normalizeName(evenName), price, availableStock);
@@ -99,10 +100,7 @@ public class TicketService {
             repo.delete(ticket);
             return true;
         }).orElse(false);
-
     }
-
-
 
     private void validatePrice(BigDecimal price){
         if(price == null || price.compareTo(properties.minPrice()) < 0){

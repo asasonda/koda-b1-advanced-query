@@ -41,7 +41,7 @@ public class TicketAttachmentController {
     public ResponseEntity<TicketAttachmentResponse> upload(@PathVariable("ticketId") long ticketId, @RequestParam("file") MultipartFile file) {
         var attachment = service.upload(ticketId, file);
         URI location = UriComponentsBuilder.fromPath("/api/v1/ticket/{ticketId}/attachments/{fileId}/download")
-                                .buildAndExpand(ticketId,attachment.id()).toUri();
+                                .buildAndExpand(ticketId,attachment.getId()).toUri();
         
         return  ResponseEntity.created(location).body(TicketAttachmentResponse.from(attachment));
     }
@@ -50,13 +50,18 @@ public class TicketAttachmentController {
     public ResponseEntity<Resource> download(@PathVariable("ticketId") long ticketId, @PathVariable("fileId") UUID fileId) {
         var result = service.download(ticketId, fileId);
         var metaData = result.metaData();
-        String disposition = ContentDisposition.attachment().filename(metaData.originalFilename(), StandardCharsets.UTF_8).build().toString();
+        String disposition = ContentDisposition
+                        .attachment()
+                        .filename(metaData.getOriginalFilename(), StandardCharsets.UTF_8)
+                        .build()
+                        .toString();
 
 
-        return  ResponseEntity.ok()
-            .contentType(MediaType.parseMediaType(metaData.contentType()))
-            .contentLength(metaData.fileSize())
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(metaData.getContentType()))
+            .contentLength(metaData.getFileSize())
             .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
+            .header("X-Content-Type-Options", "nosniff")
             .cacheControl(CacheControl.noStore())
             .body(result.resource());
     }

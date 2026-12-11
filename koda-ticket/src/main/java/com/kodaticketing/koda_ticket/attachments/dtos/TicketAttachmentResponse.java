@@ -15,11 +15,11 @@ public record TicketAttachmentResponse(
 ){
     public static TicketAttachmentResponse from(TicketAttachment attachment){
         return new TicketAttachmentResponse(
-            attachment.id(), 
-            attachment.ticketId(), 
-            attachment.originalFilename(), 
-            attachment.contentType(), 
-            attachment.fileSize(), 
-            attachment.createAt());
+            attachment.getId(), 
+            attachment.getTicketId(), 
+            attachment.getOriginalFilename(), 
+            attachment.getContentType(), 
+            attachment.getFileSize(), 
+            attachment.getCreatedAt());
     }
 }

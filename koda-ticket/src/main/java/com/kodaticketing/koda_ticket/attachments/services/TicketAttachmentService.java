@@ -28,14 +28,17 @@ import com.kodaticketing.koda_ticket.storage.services.FileStorageService;
 import com.kodaticketing.koda_ticket.storage.services.FileValidationService;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TicketAttachmentService {
 
-    private static final Logger log = LoggerFactory.getLogger(TicketAttachmentService.class);
+    // private static final Logger log = LoggerFactory.getLogger(TicketAttachmentService.class);
     private final TicketRepository ticketRepository;
-    private final AttachmentRepository attachmentRepository;
+    // private final AttachmentRepository attachmentRepository;
+    private final AttachmentMetaDataService metaDataService;
     private final FileValidationService validationService;
     private final FileStorageService storageService;
     private final FileStorageProperties properties;
@@ -49,18 +52,24 @@ public class TicketAttachmentService {
 
         var allowedType = validationService.validateRequest(file);
 
-        if (!processingPermits.tryAcquire()) {
+        boolean acquired = processingPermits.tryAcquire();
 
-            throw new AttachmentException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "File processing is busy. Please try again later");
+        // if (!processingPermits.tryAcquire()) {
+
+        //     throw new AttachmentException(
+        //             HttpStatus.SERVICE_UNAVAILABLE,
+        //             "File processing is busy. Please try again later");
+        // }
+
+        if(!acquired){
+            throw new AttachmentException(HttpStatus.SERVICE_UNAVAILABLE, "File processing is busy. Please try again later");
         }
 
         Path stagedFile = null;
 
         try {
             stagedFile = Files.createTempFile(
-                    "kodastore-upload-",
+                    "kodaticket-upload-",
                     ".tmp");
             long actualSize = copyBounded(
                     file,
@@ -71,6 +80,7 @@ public class TicketAttachmentService {
                     allowedType);
 
             UUID fileId = UUID.randomUUID();
+
             var attachment = new TicketAttachment(
                     fileId,
                     ticketId,
@@ -83,30 +93,36 @@ public class TicketAttachmentService {
                     fileId,
                     stagedFile);
 
+            TicketAttachment savedAttachment;
+
             try {
+                savedAttachment = metaDataService.create(attachment);
 
-                if (!attachmentRepository
-                        .insertIfAbsent(attachment)) {
+                // if (!attachmentRepository
+                //         .insertIfAbsent(attachment)) {
 
-                    throw new IllegalStateException(
-                            "Attachment identifier already exists");
-                }
+                //     throw new IllegalStateException(
+                //             "Attachment identifier already exists");
+                // }
 
             } catch (RuntimeException e) {
 
-                try {
-                    storageService.delete(fileId);
-
-                } catch (IOException cleanupError) {
-
-                    e.addSuppressed(cleanupError);
-
-                    log.error(
-                            "Attachment compensation failed",
-                            cleanupError);
-                }
-
+                log.error("Attachment metadata transaction failed: fileId={}", fileId, e);
                 throw e;
+
+                // try {
+                //     storageService.delete(fileId);
+
+                // } catch (IOException cleanupError) {
+
+                //     e.addSuppressed(cleanupError);
+
+                //     log.error(
+                //             "Attachment compensation failed",
+                //             cleanupError);
+                // }
+
+                // throw e;
             }
 
             log.info(
@@ -126,18 +142,24 @@ public class TicketAttachmentService {
         } finally {
 
             cleanup(stagedFile);
-            processingPermits.release();
+            // processingPermits.release();
+            if(acquired){
+                processingPermits.release();
+            }
         }
     }
 
     public AttachmentDownload download(long ticketId, UUID fileId){
         requireProduct(ticketId);
-        TicketAttachment attachment = attachmentRepository.findById(fileId)
-                    .filter(item -> item.ticketId() == ticketId)
-                    .orElseThrow(() -> new AttachmentException(HttpStatus.NOT_FOUND, "Attachment not found"));
+        // TicketAttachment attachment = attachmentRepository.findById(fileId)
+        //             .filter(item -> item.ticketId() == ticketId)
+        //             .orElseThrow(() -> new AttachmentException(HttpStatus.NOT_FOUND, "Attachment not found"));
+
+        TicketAttachment attachment = metaDataService.find(fileId, ticketId)
+                        .orElseThrow(() -> new AttachmentException(HttpStatus.NOT_FOUND, "Attachment not found"));
         
         try {
-            Resource resource = storageService.load(attachment.id());
+            Resource resource = storageService.load(attachment.getId());
             return new AttachmentDownload(
                 attachment, resource
             );
@@ -147,13 +169,13 @@ public class TicketAttachmentService {
 
     }
 
-    private void requireProduct(long id) {
-        if (id <= 0) {
+    private void requireProduct(long ticketId) {
+        if (ticketId <= 0) {
             throw new AttachmentException(
                     HttpStatus.BAD_REQUEST,
                     "Invalid product ID");
         }
-        ticketRepository.findById(id).orElseThrow(() -> new TicketNotFoundException(id));
+        ticketRepository.findById(ticketId).orElseThrow(() -> new TicketNotFoundException(ticketId));
     }
 
     private long copyBounded(
