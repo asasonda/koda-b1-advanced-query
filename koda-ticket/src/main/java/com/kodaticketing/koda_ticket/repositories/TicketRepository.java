@@ -2,6 +2,7 @@ package com.kodaticketing.koda_ticket.repositories;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -21,5 +22,7 @@ import com.kodaticketing.koda_ticket.models.Ticket;
 
 public interface TicketRepository extends JpaRepository<Ticket, Long>{
     List<Ticket> findByIdGreaterThanOrderByIdAsc(Long afterId, Pageable pageable);
-    
+    // Page<Ticket> findByCategory_Id(Long categoryId, Pageable pageable);
+
+    // Page<Ticket> findByNameContainingIgnoreCase(String keyword, Pageable pageable);
 }

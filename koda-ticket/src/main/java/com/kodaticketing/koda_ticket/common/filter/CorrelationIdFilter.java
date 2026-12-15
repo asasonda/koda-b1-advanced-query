@@ -37,7 +37,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
                 MDC.remove(MDC_KEY);
             }
             else{
-                MDC.put(MDC_KEY, correlationId);
+                MDC.put(MDC_KEY, previosValue);
             }
         }
     }

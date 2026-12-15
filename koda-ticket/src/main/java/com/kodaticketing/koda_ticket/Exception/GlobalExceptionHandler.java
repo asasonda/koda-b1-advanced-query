@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleAttachment(AttachmentException e){
         return problem(e.getStatus(), e.getMessage());
     }
+    
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<ProblemDetail> handleCategoryNotFound(CategoryNotFoundException e){
+        return problem(HttpStatus.NOT_FOUND, e.getMessage());
+    }
 
     private ResponseEntity<ProblemDetail> problem(HttpStatus status, String message){
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(status, message);

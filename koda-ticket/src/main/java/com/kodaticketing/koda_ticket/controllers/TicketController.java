@@ -25,6 +25,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 
 import java.net.URI;
+import java.util.List;
 // import java.util.List;
 import java.util.Map;
 
@@ -62,11 +63,11 @@ public class TicketController {
             @ApiResponse(responseCode = "404", description = "Product not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
         })
 
-    // @GetMapping()
-    // public ResponseEntity<List<TicketResponse>> getAll() {
-    //     List<TicketResponse> responses = service.getAllTicket().stream().map(TicketResponse::from).toList();
-    //     return ResponseEntity.ok(responses);
-    // }
+    @GetMapping()
+    public ResponseEntity<List<TicketResponse>> getAll() {
+        List<TicketResponse> responses = service.getAllTicket();
+        return ResponseEntity.ok(responses);
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<TicketResponse> findById(@PathVariable("id") long id) {

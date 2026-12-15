@@ -2,6 +2,9 @@ spring:
   application:
     name: koda-ticket
 
+  # config:
+  #   import: file:.env[.properties]
+
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -13,14 +16,14 @@ spring:
       connection-timeout: ${DB_CONNECTION_TIMEOUT:3000}
       idle-timeout: 600000
       max-lifetime: 1800000
-  
+
   jpa:
     hibernate:
       ddl-auto: validate
-    
+
     open-in-view: false
     show-sql: false
-  
+
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -30,7 +33,6 @@ spring:
   sql:
     init:
       mode: never
-
 
   servlet:
     multipart:
@@ -46,10 +48,10 @@ spring:
     error:
       include-stacktrace: never
       include-message: never
-    
+
   lifecycle:
     timeout-per-shutdown-phase: 30s
-  
+
 server:
   port: 9099
   shutdown: graceful
@@ -70,29 +72,28 @@ management:
 logging:
   level:
     root: INFO
-    '[com.kodaticketing.koda_ticket]': INFO
+    "[com.kodaticketing.koda_ticket]": INFO
 
-
-# default none klo ga ada
+  # default none klo ga ada
   pattern:
-    level: "%5p [correlationId=%X{correlationId:-none}]"
+    level: "%5p [CorrelationId=%X{CorrelationId:-none}]"
 
-# aktifkan fitur export spring 
+# aktifkan fitur export spring
 # arahkan directori storage sebagai penyimpanan
 koda-ticket:
   ticket:
     min-price: 1000
     max-page-size: 100
-  
+
   structured:
     format:
       console: logstash
   export:
     enabled: false
-  
+
   cors:
     allowed-origins: []
-    
+
   storage:
     root-directory: ${STORAGE_ROOT:./storage/ticket}
     max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
@@ -100,7 +101,7 @@ koda-ticket:
 springdoc:
   api-docs:
     enabled: false
-  
+
   swagger-ui:
     csrf:
       enabled: false

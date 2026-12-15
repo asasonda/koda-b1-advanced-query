@@ -4,9 +4,12 @@ import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -16,9 +19,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
-import lombok.Data;
+// import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 // import java.math.BigDecimal;
 
@@ -47,7 +51,8 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@Data
+// @ToString(onlyExplicitlyIncluded = true)
+// @Data
 @Table(name = "tickets")
 // constructor kosong
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -55,11 +60,13 @@ public class Ticket {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    // @ToString.Include
     @Column(name = "id")
     private long id;
 
     @NotBlank(message = "Even Name is required")
     @Size(max = 120)
+    // @ToString.Include
     @Column(name = "even_name", nullable = false, length = 120)
     private String evenName;
 
@@ -74,6 +81,10 @@ public class Ticket {
     @Column(name = "available_stock", nullable = false)
     private int availableStock;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "category_id", nullable = true)
+    private Category category;
+
     public Ticket(String evenName, BigDecimal price, int availableStock) {
         updateDetail(evenName, price, availableStock);
     }
@@ -82,5 +93,9 @@ public class Ticket {
         this.evenName = evenName;
         this.price = price;
         this.availableStock =availableStock;
+    }
+
+    public void assignCategory(Category category){
+        this.category = category;
     }
 }

@@ -24,7 +24,7 @@ import com.kodaticketing.koda_ticket.storage.services.FileStorageService;
 @SpringBootTest
 @ActiveProfiles("dev")
 class AttachmentTransactionTest {
-    
+
     @TempDir
     Path temporaryDirectory;
 
@@ -38,7 +38,7 @@ class AttachmentTransactionTest {
     private AttachmentRepository repository;
 
     @Test
-    void shouldRemoveFileWhenMetadataTransactionRollBack() throws IOException{
+    void shouldRemoveFileWhenMetadataTransactionRollBack() throws IOException {
         UUID fileId = UUID.randomUUID();
         Path stagedFile = temporaryDirectory.resolve("test.bin");
 
@@ -47,19 +47,19 @@ class AttachmentTransactionTest {
         long size = Files.size(stagedFile);
         storageService.store(fileId, stagedFile);
 
-        try{
+        try {
             TicketAttachment attachment = new TicketAttachment(
-                fileId, 
-                -1L, 
-                "test.bin", 
-                "application/octet-stream", 
-                size, 
-                Instant.now());
-            
+                    fileId,
+                    -1L,
+                    "test.bin",
+                    "application/octet-stream",
+                    size,
+                    Instant.now());
+
             assertThrows(DataIntegrityViolationException.class, () -> metaDataService.create(attachment));
             assertFalse(repository.existsById(fileId));
             assertThrows(IOException.class, () -> storageService.load(fileId));
-        } finally{
+        } finally {
             storageService.delete(fileId);
         }
     }

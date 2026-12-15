@@ -12,6 +12,7 @@ import com.kodaticketing.koda_ticket.Exception.InvalidTicketRequestException;
 import com.kodaticketing.koda_ticket.Exception.TicketRuleViolationException;
 import com.kodaticketing.koda_ticket.common.aspect.TrackExecutionTime;
 import com.kodaticketing.koda_ticket.config.TicketProperties;
+import com.kodaticketing.koda_ticket.dto.TicketResponse;
 import com.kodaticketing.koda_ticket.models.Ticket;
 import com.kodaticketing.koda_ticket.models.TicketPage;
 import com.kodaticketing.koda_ticket.repositories.TicketRepository;
@@ -38,10 +39,10 @@ public class TicketService {
         return repo.findById(id);
     }
 
-    // @TrackExecutionTime
-    // public List<Ticket> getAllTicket(){
-    //     return repo.getAllTicket();
-    // }
+    @TrackExecutionTime
+    public List<TicketResponse> getAllTicket(){
+        return repo.findAll().stream().map(TicketResponse::from).toList();
+    }
 
     @TrackExecutionTime
     // transactional untuk change tracking (tracking)
@@ -71,7 +72,7 @@ public class TicketService {
 
         Long nextCursor = hasMore ? items.getLast().getId() : null;
 
-        return  new TicketPage(items, nextCursor);
+        return new TicketPage(items, nextCursor);
     }
 
     @TrackExecutionTime

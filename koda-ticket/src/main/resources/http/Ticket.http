@@ -46,4 +46,14 @@ GET {{base}}/api/v1/ticket/export/status
 Accept: application/json
 
 
-### health
+### ticket category
+PUT {{base}}/api/v1/ticket/3/category
+Content-Type: application/json
+
+{
+    "categoryId": 2
+}
+
+### get category
+GET {{base}}/api/v1/ticket/1/category
+Accept: application/json
