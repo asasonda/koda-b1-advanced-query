@@ -1,0 +1,33 @@
+@base = http://localhost:9099
+
+### Get All
+GET {{base}}/api/v1/seat
+Accept: application/json
+
+### GetByID
+GET {{base}}/api/v1/seat/1
+Accept: application/json
+
+
+### create
+POST {{base}}/api/v1/seat
+Accept: application/json
+Content-Type: application/json
+
+{
+  "seatName": "A1",
+  "studioId": 1
+}
+
+### update
+PUT {{base}}/api/v1/seat/1
+Accept: application/json
+Content-Type: application/json
+
+{
+  "seatName": "A1 Updated",
+  "studioId": 1
+}
+
+### Delete
+DELETE {{base}}/api/v1/seat/1

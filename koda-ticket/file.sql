@@ -4,3 +4,6 @@ create DATABASE koda_ticket
 -- DROP DATABASE IF EXISTS koda_store;
 
 -- DROP DATABASE IF EXISTS koda_ticket WITH (FORCE);
+
+
+-- select tablename, indexname, indexdef from pg_indexes WHERE schemaname = 'public' and tablename = 'tickets'

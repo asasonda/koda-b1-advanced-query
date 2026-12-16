@@ -1,0 +1,30 @@
+@base = http://localhost:9099
+
+### get
+GET {{base}}/api/v1/cinema
+Accept: application/json
+
+### Getbyid
+GET {{base}}/api/v1/cinema/15
+Accept: application/json
+
+### create
+POST {{base}}/api/v1/cinema
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Cinema XXI"
+}
+
+### update
+PUT {{base}}/api/v1/cinema/15
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Cinema XXI Updated"
+}
+
+### delete
+DELETE {{base}}/api/v1/cinema/16

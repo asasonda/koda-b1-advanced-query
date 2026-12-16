@@ -72,7 +72,10 @@ management:
 logging:
   level:
     root: INFO
-    "[com.kodaticketing.koda_ticket]": INFO
+    '[com.kodaticketing.koda_ticket]': INFO
+    # '[org.hibernate.SQL]' : DEBUG
+    # '[org.hibernate.orm.jdbc.bind]' : 'OFF'
+
 
   # default none klo ga ada
   pattern:
