@@ -1,0 +1,11 @@
+@base = http://localhost:9099
+
+### create
+POST {{base}}/api/v1/showtime
+Content-Type: application/json
+
+{
+    "movieId": 1,
+    "studioId": 1,
+    "startTime": "2026-12-18T14:00:00"
+}

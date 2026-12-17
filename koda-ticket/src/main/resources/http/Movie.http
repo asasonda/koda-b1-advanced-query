@@ -1,0 +1,33 @@
+@base = http://localhost:9099
+
+### Getall
+GET {{base}}/api/v1/movie
+Accept: application/json
+
+### GetbyId
+GET {{base}}/api/v1/movie/1
+Accept: application/json
+
+### Create
+POST {{base}}/api/v1/movie
+Accept: application/json
+Content-Type: application/json
+
+{
+  "title": "Avengers Endgame",
+  "durationMinutes": 181
+}
+
+
+### update
+PUT {{base}}/api/v1/movie/1
+Accept: application/json
+Content-Type: application/json
+
+{
+  "title": "Updated",
+  "durationMinutes": 169
+}
+
+### Delete
+DELETE {{base}}/api/v1/movie/2
